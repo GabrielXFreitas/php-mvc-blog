@@ -30,7 +30,11 @@ class Conexao
                     PDO::ATTR_CASE => PDO::CASE_NATURAL
                 ]);
             } catch (PDOException $ex) {
-                die("Erro de conexão:: " . $ex->getMessage());
+                error_log('Erro de conexão: ' . $ex->getMessage());
+                http_response_code(500);
+                die(Helpers::localhost()
+                    ? 'Erro de conexão: ' . $ex->getMessage()
+                    : 'Serviço temporariamente indisponível.');
             }            
         }
         return self::$instancia;

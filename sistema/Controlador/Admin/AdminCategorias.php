@@ -10,7 +10,7 @@ use sistema\Nucleo\Helpers;
 /**
  * Classe AdminCategorias
  *
- * @author Ronaldo Aires
+ * @author Gabriel Xavier
  */
 class AdminCategorias extends AdminControlador
 {

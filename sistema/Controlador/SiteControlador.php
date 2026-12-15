@@ -33,10 +33,14 @@ class SiteControlador extends Controlador
     {
         $busca = filter_input(INPUT_POST, 'busca', FILTER_DEFAULT);
         if (isset($busca)) {
-            $posts = (new PostModelo())->busca("status = 1 AND titulo LIKE '%{$busca}%'")->resultado(true);
+            $posts = (new PostModelo())
+                ->busca("status = 1 AND titulo LIKE :t", "t=" . urlencode("%{$busca}%"))
+                ->resultado(true);
+
             if ($posts) {
                 foreach ($posts as $post) {
-                    echo "<li class='list-group-item fw-bold'><a href=" . Helpers::url('post/') . $post->id . ">$post->titulo</a></li>";
+                    $titulo = htmlspecialchars($post->titulo, ENT_QUOTES, 'UTF-8');
+                    echo "<li class='list-group-item fw-bold'><a href='" . Helpers::url('post/') . $post->id . "'>{$titulo}</a></li>";
                 }
             }
         }

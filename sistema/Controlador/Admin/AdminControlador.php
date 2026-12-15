@@ -10,7 +10,7 @@ use sistema\Nucleo\Sessao;
 /**
  * Classe AdminControlador
  *
- * @author Ronaldo Aires
+ * @author Gabriel Xavier
  */
 class AdminControlador extends Controlador
 {

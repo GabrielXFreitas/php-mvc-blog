@@ -10,7 +10,7 @@ use sistema\Nucleo\Helpers;
 /**
  * Classe AdminPosts
  *
- * @author Ronaldo Aires
+ * @author Gabriel Xavier
  */
 class AdminPosts extends AdminControlador
 {

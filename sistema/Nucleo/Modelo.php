@@ -33,19 +33,23 @@ abstract class Modelo
 
     public function ordem(string $ordem)
     {
+        // aceita só: coluna [ASC|DESC], com várias separadas por vírgula
+        if (!preg_match('/^\s*\w+(\s+(ASC|DESC))?(\s*,\s*\w+(\s+(ASC|DESC))?)*\s*$/i', $ordem)) {
+            throw new \InvalidArgumentException('Ordenação inválida');
+        }
         $this->ordem = " ORDER BY {$ordem}";
         return $this;
     }
 
-    public function limite(string $limite)
+    public function limite(int $limite)
     {
-        $this->limite = " LIMIT {$limite}";
+        $this->limite = " LIMIT " . max(0, $limite);
         return $this;
     }
 
-    public function offset(string $offset)
+    public function offset(int $offset)
     {
-        $this->offset = " OFFSET {$offset}";
+        $this->offset = " OFFSET " . max(0, $offset);
         return $this;
     }
 
@@ -111,7 +115,7 @@ abstract class Modelo
 
             return $stmt->fetchObject(static::class);
         } catch (\PDOException $ex) {
-            echo $this->erro = $ex;
+            $this->registrarErro($ex);
             return null;
         }
     }
@@ -128,7 +132,7 @@ abstract class Modelo
 
             return Conexao::getInstancia()->lastInsertId();
         } catch (\PDOException $ex) {
-            echo $this->erro = $ex->getMessage();
+            $this->registrarErro($ex);
             return null;
         }
     }
@@ -149,9 +153,20 @@ abstract class Modelo
 
             return ($stmt->rowCount() ?? 1);
         } catch (\PDOException $ex) {
-            echo $this->erro = $ex->getMessage();
+            $this->registrarErro($ex);
             return null;
         }
+    }
+
+    private function registrarErro(\PDOException $ex): void
+    {
+        // o detalhe técnico vai para o log do servidor, nunca para a tela
+        error_log('[' . static::class . '] ' . $ex->getMessage());
+
+        // em localhost você continua vendo o erro real; em produção, só uma mensagem genérica
+        $this->erro = Helpers::localhost()
+            ? $ex->getMessage()
+            : 'Erro interno. Tente novamente mais tarde.';
     }
 
     private function filtro(array $dados)
@@ -193,7 +208,7 @@ abstract class Modelo
 
             return true;
         } catch (\PDOException $ex) {
-            $this->erro = $ex->getMessage();
+            $this->registrarErro($ex);
             return null;
         }
     }
